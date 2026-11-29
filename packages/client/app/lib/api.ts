@@ -111,17 +111,16 @@ export type APIResult<
     ? Awaited<ReturnType<ClientFn>>
     : never
 > = SuccessStatus extends Response['status']
-  ?
-      | {
-          ok: true
-          status: SuccessStatus
-          body: Extract<Response, { status: SuccessStatus }>['body']
-        }
-      | {
-          ok: false
-          status: Exclude<Response['status'], SuccessStatus>
-          body: Exclude<Response, { status: SuccessStatus }>['body']
-        }
+  ? | {
+        ok: true
+        status: SuccessStatus
+        body: Extract<Response, { status: SuccessStatus }>['body']
+      }
+    | {
+        ok: false
+        status: Exclude<Response['status'], SuccessStatus>
+        body: Exclude<Response, { status: SuccessStatus }>['body']
+      }
   : never
 
 export function toAPIResult<

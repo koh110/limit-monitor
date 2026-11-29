@@ -48,7 +48,7 @@
     "compile": "tsp compile .",
     "format-tsp": "tsp format \"**/*.tsp\"",
     "preopenapi-ts": "npm run compile",
-    "openapi-ts": "openapi-typescript ./tsp-output/schema/openapi.yaml --output ./src/generated/schema.ts && vp fmt src/generated --write",
+    "openapi-ts": "openapi-typescript ./tsp-output/schema/openapi.yaml --output ./src/generated/schema.ts && vp fmt src/generated/schema.ts --write",
     "prebuild": "npm run openapi-ts",
     "build": "tsc --build tsconfig.json",
     "tsc": "tsc --build tsconfig.test.json",

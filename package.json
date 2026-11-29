@@ -21,6 +21,7 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "vite-plus": "^0.1.24"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
+    "vite-plus": "1.7.0"
   }
 }
