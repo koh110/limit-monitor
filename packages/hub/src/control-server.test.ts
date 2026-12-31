@@ -16,8 +16,14 @@ import {
 import { issueToken } from './features/tokens/store.js'
 import { createTestDb } from '../test/util.js'
 
-async function waitFor<T>(read: () => Promise<T | null>, predicate: (value: T) => boolean) {
-  const deadline = Date.now() + 2_000
+// CI 負荷下でも setInterval + DB + WebSocket の非同期チェーンが
+// 完了するまで待つため、deadline は余裕を持たせる (#16)。
+async function waitFor<T>(
+  read: () => Promise<T | null>,
+  predicate: (value: T) => boolean,
+  timeoutMs = 10_000
+) {
+  const deadline = Date.now() + timeoutMs
   while (Date.now() < deadline) {
     const value = await read()
     if (value !== null && predicate(value)) return value
@@ -28,7 +34,7 @@ async function waitFor<T>(read: () => Promise<T | null>, predicate: (value: T) =
 
 function nextMessage(ws: WebSocket): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('websocket message timeout')), 2_000)
+    const timer = setTimeout(() => reject(new Error('websocket message timeout')), 10_000)
     ws.once('message', (raw) => {
       clearTimeout(timer)
       resolve(JSON.parse(raw.toString()) as Record<string, unknown>)
@@ -312,7 +318,7 @@ test('oversized control frames close the client without terminating the Hub serv
       ws.once('error', reject)
     })
     ws.send(oversized)
-    const deadline = Date.now() + 2_000
+    const deadline = Date.now() + 10_000
     while (Date.now() < deadline && !events.includes('close')) {
       await new Promise((resolve) => setTimeout(resolve, 10))
     }
